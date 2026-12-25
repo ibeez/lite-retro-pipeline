@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lite Retro Pipeline · 2D Motion Demo</title>
+  <script src="../lib/press.js"></script>
+  <script src="../lib/stage2d.js"></script>
+  <script src="../lib/plaques.js"></script>
+  <script src="../lib/ascii.js"></script>
+  <script src="../lib/engine.js"></script>
+</head>
+<body>
+<script>
+// Pure 2D motion piece:
+// Kandinsky / Paul Rand flat shapes with 4-drum multiply overprint + printlines
+// & micro-ASCII fills, smooth 2D parallax camera, Technical Schematic Kit
+// (circuit buses with traveling pulses, summing node, live oscilloscope, math
+// plot, analog dial), coupled 2D BOIDS, and Swiss kinetic typography.
+
+const BEATS = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5];
+
+RetroEngine.mount({
+  slug: "demo-2d",
+  specLabel: "PLATE 74-2D · THINKING MACHINES",
+  format: "reel",
+  layout: "full",
+  duration: 10.0,
+  beats: BEATS,
+
+  // Gentle 2D parallax glide across the printed wall chart
+  camera2d: (t) => ({
+    x: Math.sin(t * 0.42) * 0.032,
+    y: Math.cos(t * 0.36) * 0.024,
+    zoom: 1.0 + Math.sin(t * 0.5) * 0.028,
+    rot: Math.sin(t * 0.25) * 0.012,
+  }),
+
+  // Coupled 2D Reynolds BOIDS steering around the central coral disc & scattering on beats
+  boids2d: {
+    count: 9,
+    center: [0.02, -0.05],
+    bounds: { x: 0.43, y: 0.44 },
+    size: 0.017,
+    drum: "charcoal",
+    accentDrum: "red",
+    accentRatio: 0.34,
+    obstacles: [
+      { x: -0.04, y: -0.06, r: 0.17 },
+      { x:  0.22, y:  0.14, r: 0.12 },
+    ],
+  },
+
+  // Big flat lineless Kandinsky / Paul Rand geometric actors (4-drum multiply overprint)
+  shapes2d: (t) => {
+    const pulse = Math.sin(t * 1.4) * 0.016;
+    return [
+      { type: "rect",       x: -0.26, y: -0.18, w: 0.34, h: 0.46, drum: "grey", fill: "printlines", parallax: 0.45, alpha: 0.62 },
+      { type: "gridDots",   x:  0.28, y: -0.26, cols: 7, rows: 5, spacing: 0.032, drum: "grey", parallax: 0.55, alpha: 0.85 },
+      { type: "stripes",    x: -0.35, y:  0.22, w: 0.18, h: 0.08, count: 5, drum: "grey", parallax: 0.65, alpha: 0.62 },
+      { type: "semicircle", x:  0.16, y: -0.08, r: 0.21, a0: -Math.PI * 0.5, a1: Math.PI * 0.5, rot: t * 0.22, drum: "blue", fill: "hybrid", parallax: 0.9 },
+      { type: "ring",       x: -0.04, y: -0.06, r: 0.23 + pulse, thickness: 0.022, a0: t * 0.6, a1: t * 0.6 + Math.PI * 1.35, drum: "blue", parallax: 1.0 },
+      { type: "circle",     x: -0.04, y: -0.06, r: 0.155 + pulse * 0.5, drum: "red", fill: "solid", parallax: 1.0 },
+      { type: "wedge",      x:  0.24, y:  0.14, r: 0.12, a0: 0.2 + t * 0.35, a1: 2.1 + t * 0.35, drum: "red", fill: "ascii", parallax: 1.15, alpha: 0.84 },
+      { type: "pill",       x: -0.28, y:  0.08, w: 0.19, h: 0.032, rot: -0.35, drum: "blue", parallax: 1.1 },
+      { type: "cross",      x:  0.34, y: -0.10, r: 0.032, thickness: 0.011, rot: t * 0.4, drum: "charcoal", parallax: 1.15, alpha: 0.7 },
+    ];
+  },
+
+  // Technical Schematic Kit (circuits with animated pulses, nodes, oscilloscope, plot, dial)
+  schematics: (t) => [
+    {
+      type: "circuit",
+      points: [[-0.36, -0.22], [-0.22, -0.22], [-0.22, -0.06], [-0.04, -0.06], [0.16, -0.06], [0.16, 0.14], [-0.36, 0.14], [-0.36, -0.22]],
+      drum: "charcoal", pulses: 4, pulseDrum: "red", speed: 0.24, arrow: false, alpha: 0.48,
+    },
+    { type: "node", x: -0.22, y: -0.22, style: "sum",   drum: "charcoal", r: 0.022, caption: "SUM" },
+    { type: "node", x:  0.16, y: -0.06, style: "block", w: 0.13, h: 0.056, drum: "blue", label: "MODEL" },
+    { type: "node", x: -0.36, y:  0.14, style: "dot",   drum: "red", r: 0.018, caption: "IN" },
+    {
+      type: "oscilloscope", x: -0.20, y: 0.34, w: 0.36, h: 0.15,
+      waveDrum: "red", freq: 2.8, speed: 3.1, label: "CH.01 // PHASE SIGNAL",
+    },
+    {
+      type: "plot", x: 0.22, y: 0.34, w: 0.30, h: 0.15,
+      areaDrum: "blue", fill: "printlines", label: "VARIETY GAIN (t)",
+    },
+    {
+      type: "dial", x: 0.35, y: 0.02, r: 0.058,
+      value: 0.52 + 0.34 * Math.sin(t * 1.5), label: "SYNC",
+    },
+  ],
+
+  // 1974 Swiss / IBM Editorial Typography
+  type2d: [
+    { type: "index",    x: -0.44, y: -0.37, text: "01", size: 78, drum: "red", alpha: 0.88, reveal: "clip", start: 0.1, revealDur: 0.45 },
+    { type: "headline", x: -0.31, y: -0.40, lines: ["THINKING", "MACHINES"], size: 46, drum: "charcoal", reveal: "clip", start: 0.3, revealDur: 0.55 },
+    { type: "ticker",   x: -0.31, y: -0.30, text: "4-DRUM FLAT PRESS 2D · 1974 EDITION", size: 15, drum: "blue", reveal: "type", start: 0.8, revealDur: 0.8 },
+  ],
+
+  plaques: [
+    { x: 0.68, y: 0.84, w: 190, h: 52, drum: "blue", icon: "signal", code: "BUS 74-2D", sub: "CLOSED LOOP" },
+  ],
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lite Retro Pipeline · 3D Demo</title>
+  <script src="../lib/press.js"></script>
+  <script src="../lib/gl3d.js"></script>
+  <script src="../lib/boids.js"></script>
+  <script src="../lib/plaques.js"></script>
+  <script src="../lib/ascii.js"></script>
+  <script src="../lib/engine.js"></script>
+</head>
+<body>
+<script>
+// Declarative 3D press piece proving the core layers:
+// hardware Z-buffer solid 3D (zero clipping), coupled 3D BOIDS with obstacle
+// avoidance + beat scatter, beat-reactive drum slip, semiotic plaques, and
+// IBM teleprinter ASCII. Open directly in Chrome or export via tools/render.py.
+
+const BEATS = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5];
+
+RetroEngine.mount({
+  slug: "demo-3d",
+  specLabel: "SPEC 74-A · 4-DRUM SOLID PRESS",
+  format: "reel",
+  layout: "full",
+  shading: "hybrid",
+  duration: 10.0,
+  misreg: 1.7,
+  seed: 1974,
+  beats: BEATS,
+
+  // Flat 2D graphic datums printed beneath the 3D press pass
+  datums: [
+    { type: "circle",    x: 0.20, y: 0.24, r: 0.14, drum: "grey", alpha: 0.55 },
+    { type: "rect",      x: 0.06, y: 0.72, w: 0.24, h: 0.012, drum: "red", alpha: 0.72 },
+    { type: "rule",      x: 0.05, y: 0.50, x2: 0.95, y2: 0.50, drum: "charcoal", width: 1.0, alpha: 0.14 },
+    { type: "crosshair", x: 0.14, y: 0.18, r: 0.02, drum: "blue", alpha: 0.55 },
+    { type: "circle",    x: 0.80, y: 0.19, r: 0.09, drum: "blue", stroke: 1.6, alpha: 0.40 },
+    { type: "crosshair", x: 0.80, y: 0.19, r: 0.025, drum: "charcoal", alpha: 0.35 },
+  ],
+
+  // Coupled 3D Reynolds BOIDS steering around the central sphere + pillars and scattering on beats
+  boids: {
+    count: 12,
+    center: [0, 5.8, 0],
+    bounds: { x: 9.2, yMin: 2.4, yMax: 9.2, z: 9.2 },
+    scale: 0.44,
+    drum: "charcoal",
+    accentDrum: "red",
+    accentRatio: 0.28,
+    obstacles: [
+      { pos: [0, 3.6, 0], r: 2.6 },
+      { pos: [-5.6, 0, -2.0], r: 1.35, pillar: true },
+      { pos: [ 5.8, 0,  1.8], r: 1.35, pillar: true },
+    ],
+  },
+
+  camera: {
+    startAngle: 0.42,
+    speed: 0.34,
+    radius: 23.5,
+    height: 7.4,
+    target: [0, 3.1, 0],
+    fov: 34,
+  },
+
+  // Solid 3D forms rendered with WebGL hardware Z-buffer (interlocking toruses + pillars, zero clipping)
+  shapes: (t) => {
+    const breathe = Math.sin(t * 1.25) * 0.28;
+    return [
+      // Architectural plinth + columns
+      { type: "box",      w: 11.2, h: 0.7, d: 8.6,  pos: [0, 0.35, 0],             drum: "grey" },
+      { type: "cylinder", r: 1.15, h: 7.2,          pos: [-5.6, 3.6, -2.0],        drum: "grey" },
+      { type: "box",      w: 2.1,  h: 6.4, d: 2.1,  pos: [5.8, 3.2, 1.8],          drum: "grey" },
+      { type: "dome",     r: 2.3,                   pos: [-5.6, 7.2, -2.0],        drum: "blue" },
+      // Cantilevered arch framing the central core
+      { type: "arch",     r: 4.2, thickness: 0.62, depth: 0.9, pos: [0, 0.7, -3.4], drum: "grey" },
+      // Central coral core sphere
+      { type: "sphere",   r: 2.15,                  pos: [0, 3.8 + breathe, 0],    drum: "red" },
+      // Two interlocking orbital toruses
+      { type: "torus",    majorR: 3.7, minorR: 0.38, pos: [0, 3.8, 0], rot: [0.58 + t * 0.45, t * 0.38, 0.25], drum: "blue" },
+      { type: "torus",    majorR: 4.8, minorR: 0.28, pos: [0, 3.8, 0], rot: [-0.72, -t * 0.52, 0.8 + t * 0.2], drum: "red" },
+      // Floating datum satellite block
+      { type: "box",      w: 1.4, h: 1.4, d: 1.4,   pos: [4.2 * Math.cos(t * 0.8), 6.2, 4.2 * Math.sin(t * 0.8)], rot: [t * 0.5, t * 0.7, 0], drum: "blue" },
+    ];
+  },
+
+  // Ron Cobb / 1974 NASA rounded-corner semiotic plaques
+  plaques: [
+    { x: 0.04, y: 0.05, w: 205, h: 56, drum: "blue", icon: "orbit", code: "FIG. 74-01", sub: "CLOSED LOOP" },
+    { x: 0.04, y: 0.13, w: 205, h: 52, drum: "red",  icon: "flock", code: "BOIDS · 12", sub: "LOCAL RULES", start: 1.2 },
+  ],
+
+  // IBM Teleprinter telemetry block revealing line-by-line on the beats
+  ascii: [
+    {
+      x: 0.04, y: 0.77, size: 13, drum: "charcoal",
+      header: "OFFSET PRESS // PROOF",
+      revealByBeats: true,
+      cursor: true,
+      lines: [
+        "DRUM.01  CORAL       [OK]",
+        "DRUM.02  SKY-BLUE    [OK]",
+        "DRUM.03  SEAFOAM     [OK]",
+        "Z-BUFFER HARDWARE    [LOCK]",
+        "FLOCK    REYNOLDS-3D [LIVE]",
+      ],
+    },
+  ],
+});
+</script>
+</body>
+</html>

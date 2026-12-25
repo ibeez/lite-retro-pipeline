@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lite Retro Pipeline · 2D Print Poster</title>
+  <script src="../lib/press.js"></script>
+  <script src="../lib/stage2d.js"></script>
+  <script src="../lib/plaques.js"></script>
+  <script src="../lib/ascii.js"></script>
+  <script src="../lib/engine.js"></script>
+</head>
+<body>
+<script>
+// Static 8.5x11 Letter Print Poster sharing the exact same 4-drum cotton press.
+// Export crisp 1650x2100 PNG via:
+//   python3 tools/render.py poster examples/demo-poster.html --out poster.png
+
+RetroEngine.mount({
+  slug: "demo-poster",
+  specLabel: "MONOGRAPH 74-01 · FEEDBACK & FORM",
+  format: "poster",
+  layout: "full",
+  static: true,
+  posterTime: 0.0,
+
+  shapes2d: [
+    // Editorial Swiss stone plinth & dot grid
+    { type: "rect",       x: -0.26, y:  0.04, w: 0.38, h: 0.62, drum: "grey", fill: "printlines", alpha: 0.56 },
+    { type: "gridDots",   x:  0.29, y: -0.08, cols: 6, rows: 8, spacing: 0.036, drum: "grey", alpha: 0.82 },
+    // Bold Kandinsky / Paul Rand hero forms (zero outlines, multiply overprint)
+    { type: "circle",     x: -0.06, y: -0.08, r: 0.19, drum: "red",  fill: "solid" },
+    { type: "semicircle", x:  0.14, y: -0.08, r: 0.19, a0: -Math.PI * 0.5, a1: Math.PI * 0.5, drum: "blue", fill: "hybrid" },
+    { type: "ring",       x: -0.06, y: -0.08, r: 0.25, thickness: 0.020, a0: -0.8, a1: 3.1, drum: "blue" },
+    { type: "wedge",      x: -0.24, y:  0.18, r: 0.11, a0: 0, a1: Math.PI * 1.15, drum: "red", fill: "ascii", alpha: 0.82 },
+    { type: "barChart",   x:  0.26, y:  0.16, w: 0.24, h: 0.14, values: [0.30, 0.52, 0.74, 0.88, 0.96], drum: "blue", fill: "printlines" },
+  ],
+
+  schematics: [
+    {
+      type: "circuit",
+      points: [[-0.38, -0.08], [-0.25, -0.08], [-0.06, -0.08], [0.14, -0.08], [0.35, -0.08], [0.35, 0.08], [-0.38, 0.08], [-0.38, -0.08]],
+      drum: "charcoal", pulses: 3, pulseDrum: "red", speed: 0.1, alpha: 0.52,
+    },
+    { type: "node", x: -0.38, y: -0.08, style: "sum",   drum: "charcoal", r: 0.022, caption: "ERROR" },
+    { type: "node", x:  0.35, y: -0.08, style: "block", w: 0.14, h: 0.056, drum: "blue", label: "ACTION" },
+    { type: "oscilloscope", x: -0.19, y: 0.36, w: 0.38, h: 0.16, waveDrum: "red", freq: 3.0, label: "FIG. A // DAMPED RESPONSE" },
+    { type: "plot",         x:  0.22, y: 0.36, w: 0.32, h: 0.16, areaDrum: "blue", fill: "printlines", probeU: 0.68, label: "FIG. B // REQUISITE VARIETY" },
+    { type: "dial",         x:  0.36, y: 0.04, r: 0.052, value: 0.74, label: "GAIN" },
+  ],
+
+  type2d: [
+    { type: "index",    x: -0.44, y: -0.43, text: "01", size: 96, drum: "red", alpha: 0.90 },
+    { type: "headline", x: -0.29, y: -0.46, lines: ["FEEDBACK", "& FORM"], size: 64, drum: "charcoal" },
+    { type: "ticker",   x: -0.29, y: -0.32, text: "4-DRUM COTTON PRESS · 1974 EDITION", size: 16, drum: "blue" },
+  ],
+
+  plaques: [
+    { x: 0.05, y: 0.87, w: 230, h: 58, drum: "blue", icon: "lattice", code: "PLATE 74-01", sub: "2D PRESS SPEC" },
+    { x: 0.29, y: 0.87, w: 230, h: 58, drum: "red",  icon: "orbit",   code: "LOOP CLOSED", sub: "ASHBY · 1956" },
+  ],
+
+  ascii: [
+    {
+      x: 0.61, y: 0.855, size: 13, drum: "charcoal",
+      header: "PRESS SPECIFICATION",
+      lines: [
+        "STOCK   COTTON 100% #F5F2EC",
+        "INKS    CORAL / SKY / STONE",
+        "OUTLINE NONE (OVERPRINT)",
+        "FORMAT  US LETTER 8.5x11",
+      ],
+    },
+  ],
+});
+</script>
+</body>
+</html>
